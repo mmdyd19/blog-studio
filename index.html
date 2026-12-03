@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://naownlpqpqeaywgsfvrd.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#fcf5f6">
+<title>리뷰 글공방</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>리뷰 글공방<span class="sp">⋆｡˚✩</span></h1>
+    <nav class="views" aria-label="화면">
+      <button type="button" id="vWrite" aria-pressed="true">✍️ 쓰기</button>
+      <button type="button" id="vBox" aria-pressed="false">🗂 보관함</button>
+    </nav>
+  </header>
+
+  <p class="nopass" id="noPass" hidden>이 기기에는 아직 글쓰기 코드가 없어요. 처음 받은 <b>#k= 가 붙은 링크</b>로 한 번 열어 주세요.</p>
+
+  <!-- 쓰기 -->
+  <section id="writeView" hidden>
+    <nav class="tabs" role="tablist" id="tabs" aria-label="카테고리"></nav>
+
+    <div class="grid">
+      <section class="panel" aria-labelledby="memoTitle">
+        <h2 id="memoTitle">메모</h2>
+        <p class="hint" id="formHint"></p>
+        <form id="form" novalidate>
+          <div class="fields" id="fields"></div>
+
+          <div class="photos">
+            <div class="photos-h">
+              <span class="lbl">사진 <small id="photoCount">0 / 10</small></span>
+              <label class="btn small" for="photoInput">사진 고르기</label>
+              <input id="photoInput" type="file" accept="image/*" multiple hidden>
+            </div>
+            <p class="hint small">고른 순서가 글 순서예요. 사진은 저장하지 않고 초안 쓸 때만 작게 줄여서 보내요.</p>
+            <ol class="thumbs" id="thumbs"></ol>
+          </div>
+
+          <div class="opts">
+            <div><span class="lbl" id="lenLbl">글 길이</span>
+              <div class="seg" role="group" aria-labelledby="lenLbl" id="len">
+                <button type="button" data-v="short">짧게</button><button type="button" data-v="normal" aria-pressed="true">보통</button><button type="button" data-v="long">길게</button>
+              </div></div>
+            <div><span class="lbl" id="infoLbl">정보 비중</span>
+              <div class="seg" role="group" aria-labelledby="infoLbl" id="info">
+                <button type="button" data-v="light">후기 위주</button><button type="button" data-v="mix" aria-pressed="true">반반</button><button type="button" data-v="info">정보 위주</button>
+              </div></div>
+            <div><span class="lbl" id="toneLbl">말투</span>
+              <div class="seg" role="group" aria-labelledby="toneLbl" id="tone">
+                <button type="button" data-v="calm">차분</button><button type="button" data-v="base">기본</button><button type="button" data-v="ppo" aria-pressed="true">뽀짝</button>
+              </div></div>
+            <label class="chk"><input type="checkbox" id="sponsored"> 협찬 받은 글</label>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" type="submit" id="go">초안 쓰기</button>
+            <button class="btn" type="button" id="newPost">새 글</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+        </form>
+      </section>
+
+      <section class="panel" id="outPanel" aria-labelledby="outTitle">
+        <div class="out-head">
+          <h2 id="outTitle">블로그 초안</h2>
+          <span class="pill" id="outState"></span>
+        </div>
+        <div id="out">
+          <div class="empty">
+            왼쪽 메모를 채우고 <b>초안 쓰기</b>를 누르면 여기에 나와요.
+            <ol><li>제목 후보 3개</li><li>본문 (📌 정보 박스 + 소제목 + [사진] 자리)</li><li>해시태그 · 썸네일</li></ol>
+          </div>
+        </div>
+
+        <div id="revise" class="revise" hidden>
+          <h3>고쳐 달라고 하기</h3>
+          <div class="chips" id="chips">
+            <button type="button">더 짧게</button>
+            <button type="button">말투 기본으로</button>
+            <button type="button">말투 차분하게</button>
+            <button type="button">제목 다시, 가게명이 앞에 오게</button>
+            <button type="button">전체적으로 AI 티 나는 문장 메모 표현대로 고쳐줘</button>
+          </div>
+          <div class="revise-row">
+            <input id="reviseInput" type="text" maxlength="500" placeholder="예) 총평 문단 AI 같아, 내 메모대로">
+            <button class="btn" type="button" id="reviseGo">고치기</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="finalize">확정</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" id="thumbPanel" hidden aria-labelledby="thumbTitle">
+      <h2 id="thumbTitle">썸네일 만들기</h2>
+      <p class="hint">대표 사진 가운데에 이름을 얹어요. 매번 같은 모양으로 쓰면 이웃 피드에서 내 글이 한눈에 보여요.</p>
+      <div class="thumb-grid">
+        <canvas id="thumbCanvas" width="1080" height="1080" aria-label="썸네일 미리보기"></canvas>
+        <div class="thumb-ctl">
+          <label for="thumbPhoto">대표 사진</label>
+          <select id="thumbPhoto"></select>
+          <label for="thumbMain">큰 글씨</label>
+          <input id="thumbMain" type="text" maxlength="30">
+          <label for="thumbSub">작은 글씨</label>
+          <input id="thumbSub" type="text" maxlength="30">
+          <span class="lbl" id="styleLbl">라벨 모양</span>
+          <div class="seg" role="group" aria-labelledby="styleLbl" id="thumbStyle">
+            <button type="button" data-v="pill" aria-pressed="true">말랑</button><button type="button" data-v="dark">진하게</button><button type="button" data-v="line">테두리</button>
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="button" id="thumbSave">이미지 저장</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- 보관함 -->
+  <section id="boxView" class="panel" hidden aria-labelledby="boxTitle">
+    <h2 id="boxTitle">보관함</h2>
+    <p class="hint">초안과 확정한 글이 이 기기 안에 쌓여요 (최근 60개). 누르면 다시 열려요.</p>
+    <ul class="box" id="boxList"></ul>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="config.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
